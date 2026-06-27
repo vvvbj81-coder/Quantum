@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>QUANTUM</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#05070d;
+    --bg2:#0a0e1a;
+    --card:#11151f;
+    --card-border:rgba(255,255,255,0.07);
+    --cyan:#2fd2ff;
+    --blue:#0c3fb8;
+    --ice:#f3f7fb;
+    --ghost:rgba(243,247,251,0.55);
+    --green:#3ddc84;
+    --red:#ff5470;
+    --font:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    background:var(--bg);
+    color:var(--ice);
+    font-family:var(--font);
+    height:100%;
+    overflow-x:hidden;
+  }
+  body{
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    padding-bottom:78px;
+  }
+
+  /* top bar */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 16px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(5,7,13,0.85);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--card-border);
+  }
+  .topbar-left{display:flex; align-items:center; gap:10px;}
+  .close-btn{
+    width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ghost);
+    font-size:20px;
+    cursor:pointer;
+  }
+  .mini-logo{
+    width:24px;height:24px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--cyan),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;color:#04101f;
+  }
+  .topbar-title{font-size:16.5px; font-weight:600;}
+  .topbar-right{display:flex; gap:14px; color:var(--ghost); font-size:18px;}
+
+  /* hero brand block */
+  .brand-block{
+    text-align:center;
+    padding:38px 24px 22px;
+    position:relative;
+  }
+  .brand-glow{
+    width:96px;height:96px;
+    margin:0 auto 22px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(47,210,255,0.35), transparent 70%);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .brand-glow::before{
+    content:"";
+    position:absolute;
+    inset:-18px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(47,210,255,0.18), transparent 70%);
+    filter:blur(4px);
+  }
+  .brand-mark{
+    width:80px;height:80px;
+    border-radius:50%;
+    background:linear-gradient(150deg,#0c1c3e,#04101f);
+    border:1px solid rgba(47,210,255,0.35);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+    z-index:1;
+  }
+  .brand-mark svg{width:36px;height:36px;}
+
+  .brand-name{
+    font-size:38px;
+    font-weight:800;
+    letter-spacing:0.01em;
+    background:linear-gradient(160deg,#ffffff,#b9e9ff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    line-height:1.05;
+  }
+  .brand-sub{
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:0.3em;
+    color:var(--cyan);
+    margin-top:6px;
+    text-transform:uppercase;
+  }
+  .brand-tag{
+    font-size:11.5px;
+    letter-spacing:0.22em;
+    color:var(--ghost);
+    text-transform:uppercase;
+    margin-top:10px;
+  }
+  .brand-desc{
+    font-size:14px;
+    color:var(--ghost);
+    margin-top:14px;
+  }
+
+  /* tab nav */
+  .tabnav{
+    display:flex;
+    justify-content:space-between;
+    padding:18px 10px 14px;
+    border-bottom:1px solid var(--card-border);
+  }
+  .tab{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:7px;
+    background:none;
+    border:none;
+    color:var(--ghost);
+    font-size:11.5px;
+    font-family:var(--font);
+    cursor:pointer;
+    padding:4px 2px;
+  }
+  .tab svg{width:21px;height:21px; stroke:var(--ghost); transition:stroke 0.2s;}
+  .tab.active{color:var(--ice); font-weight:600;}
+  .tab.active svg{stroke:var(--cyan);}
+
+  /* content area */
+  .content{
+    flex:1;
+    padding:24px 16px 16px;
+  }
+  .content-title{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:18px;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:12px;
+  }
+
+  /* profile section */
+  .profile-card{
+    text-align:center;
+    padding:32px 20px 24px;
+  }
+  .profile-avatar{
+    width:72px;height:72px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 16px;
+  }
+  .profile-avatar svg{width:32px;height:32px; stroke:#04101f;}
+  .profile-handle{font-size:17px; font-weight:700;}
+  .profile-id{font-size:13px; color:var(--ghost); margin-top:4px;}
+  .profile-stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:22px;
+  }
+  .stat-box{
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:14px;
+    text-align:left;
+  }
+  .stat-box .label{font-size:12px; color:var(--ghost); margin-bottom:6px;}
+  .stat-box .value{font-size:19px; font-weight:800;}
+
+  /* feature rows (Функции) */
+  .feature-row{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+  }
+  .feature-icon{
+    width:42px;height:42px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--cyan),var(--blue));
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .feature-icon svg{width:19px;height:19px; stroke:#04101f;}
+  .feature-row h3{font-size:15px; font-weight:700; margin-bottom:4px;}
+  .feature-row p{font-size:13px; color:var(--ghost); line-height:1.45;}
+
+  .currency-pill{
+    background:rgba(47,210,255,0.08);
+    border:1px solid rgba(47,210,255,0.22);
+    border-radius:10px;
+    padding:7px 12px;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ice);
+    white-space:nowrap;
+  }
+
+  /* form: create deal */
+  .form-group{margin-bottom:18px;}
+  .form-label{
+    font-size:13px;
+    font-weight:600;
+    color:var(--ghost);
+    margin-bottom:9px;
+    display:block;
+  }
+  .currency-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+  }
+  .currency-option{
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:12px 10px;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ice);
+    text-align:center;
+    cursor:pointer;
+    transition:border-color 0.15s, background 0.15s;
+    user-select:none;
+  }
+  .currency-option.selected{
+    border-color:var(--cyan);
+    background:rgba(47,210,255,0.12);
+    color:var(--cyan);
+  }
+  .text-input, .textarea-input{
+    width:100%;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:13px 14px;
+    font-size:14.5px;
+    color:var(--ice);
+    font-family:var(--font);
+    outline:none;
+    transition:border-color 0.15s;
+  }
+  .text-input:focus, .textarea-input:focus{border-color:var(--cyan);}
+  .textarea-input{resize:vertical; min-height:84px; line-height:1.5;}
+  .input-prefix-wrap{position:relative;}
+  .input-prefix{
+    position:absolute;
+    left:14px; top:50%; transform:translateY(-50%);
+    font-size:14.5px; color:var(--ghost); font-weight:600;
+  }
+  .input-prefix-wrap .text-input{padding-left:54px;}
+
+  .create-btn{
+    width:100%;
+    background:linear-gradient(135deg,var(--cyan),#1aa6e8);
+    color:#04101f;
+    border:none;
+    border-radius:14px;
+    padding:15px;
+    font-size:15px;
+    font-weight:700;
+    font-family:var(--font);
+    cursor:pointer;
+    margin-top:6px;
+  }
+  .create-btn:disabled{opacity:0.45; cursor:not-allowed;}
+
+  .result-card{
+    display:none;
+    text-align:center;
+    padding:26px 20px;
+  }
+  .result-card.show{display:block;}
+  .result-icon{
+    width:52px;height:52px;
+    border-radius:50%;
+    background:rgba(61,220,132,0.15);
+    border:1px solid rgba(61,220,132,0.4);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 16px;
+  }
+  .result-icon svg{width:24px;height:24px; stroke:var(--green);}
+  .result-card h3{font-size:16px; font-weight:700; margin-bottom:8px;}
+  .result-card p{font-size:13px; color:var(--ghost); margin-bottom:18px;}
+  .link-box{
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:13px 14px;
+    font-size:12.5px;
+    color:var(--cyan);
+    word-break:break-all;
+    text-align:left;
+    margin-bottom:14px;
+  }
+  .copy-btn{
+    width:100%;
+    background:rgba(255,255,255,0.06);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:12px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--ice);
+    cursor:pointer;
+    font-family:var(--font);
+  }
+  .field-error{
+    font-size:12px;
+    color:var(--red);
+    margin-top:6px;
+    display:none;
+  }
+
+  /* partner rows */
+  .partner-row{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .partner-icon{
+    width:46px;height:46px;
+    border-radius:14px;
+    background:rgba(47,210,255,0.1);
+    border:1px solid rgba(47,210,255,0.25);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  .partner-icon svg{width:20px;height:20px; stroke:var(--cyan);}
+  .partner-info{flex:1;}
+  .partner-info h3{font-size:14.5px; font-weight:700; margin-bottom:3px;}
+  .partner-info p{font-size:12.5px; color:var(--ghost); margin-bottom:3px;}
+  .partner-info a{font-size:12.5px; color:var(--cyan); text-decoration:none;}
+  .badge{
+    font-size:10.5px;
+    font-weight:800;
+    padding:5px 10px;
+    border-radius:7px;
+    letter-spacing:0.04em;
+    flex-shrink:0;
+  }
+  .badge.top{background:var(--ice); color:#04101f;}
+  .badge.live{background:var(--green); color:#04101f;}
+  .badge.support{background:var(--red); color:#04101f;}
+
+  /* stats / live panel */
+  .live-panel{
+    text-align:center;
+    padding:30px 20px;
+  }
+  .live-status{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:13.5px;
+    color:var(--ghost);
+    margin-bottom:18px;
+  }
+  .live-dot{width:7px;height:7px;border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); animation:blink 1.6s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.35;}}
+  .live-number{
+    font-size:46px;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    background:linear-gradient(160deg,#fff,var(--cyan));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .live-label{font-size:13.5px; color:var(--ghost); margin-top:6px;}
+  .live-update{font-size:12px; color:var(--ghost); margin-top:14px;}
+
+  .mini-stats{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:12px;
+  }
+
+  /* FAQ accordion */
+  .faq-card{
+    cursor:pointer;
+  }
+  .faq-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:14.5px;
+    font-weight:600;
+  }
+  .faq-row svg{width:16px;height:16px; stroke:var(--ghost); transition:transform 0.25s; flex-shrink:0;}
+  .faq-card.open .faq-row svg{transform:rotate(180deg); stroke:var(--cyan);}
+  .faq-answer{
+    font-size:13px;
+    color:var(--ghost);
+    line-height:1.55;
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.3s ease, margin-top 0.3s ease;
+  }
+  .faq-card.open .faq-answer{max-height:200px; margin-top:12px;}
+
+  /* bottom CTA */
+  .bottom-cta{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, transparent, var(--bg) 30%);
+    z-index:40;
+  }
+  .cta-btn{
+    width:100%;
+    background:var(--ice);
+    color:#04101f;
+    border:none;
+    border-radius:14px;
+    padding:15px;
+    font-size:15px;
+    font-weight:700;
+    font-family:var(--font);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    cursor:pointer;
+  }
+  .cta-btn svg{width:18px;height:18px; stroke:#04101f;}
+
+  .section{display:none;}
+  .section.active{display:block;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="close-btn">✕</span>
+    <div class="mini-logo">Q</div>
+    <span class="topbar-title">Quantum Guard</span>
+  </div>
+  <div class="topbar-right">
+    <span>⌄</span>
+    <span>⋮</span>
+  </div>
+</div>
+
+<div class="brand-block">
+  <div class="brand-glow">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2fd2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="11" width="14" height="9" rx="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+    </div>
+  </div>
+  <div class="brand-name">QUANTUM</div>
+  <div class="brand-sub">GUARD</div>
+  <div class="brand-tag">Мини-приложение</div>
+  <div class="brand-desc">Безопасные сделки в системе QUANTUM 24/7</div>
+</div>
+
+<div class="tabnav">
+  <button class="tab active" data-tab="create">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Создать
+  </button>
+  <button class="tab" data-tab="stats">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/></svg>
+    Статистика
+  </button>
+  <button class="tab" data-tab="features">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Функции
+  </button>
+  <button class="tab" data-tab="partners">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    Партнёры
+  </button>
+  <button class="tab" data-tab="profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Профиль
+  </button>
+  <button class="tab" data-tab="help">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"/><line x1="12" y1="17" x2="12" y2="17"/></svg>
+    Помощь
+  </button>
+</div>
+
+<div class="content">
+
+  <!-- СОЗДАТЬ СДЕЛКУ -->
+  <div class="section active" id="create">
+    <div class="content-title">Создать сделку</div>
+
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">Валюта / реквизиты</label>
+        <div class="currency-grid" id="currencyGrid">
+          <div class="currency-option" data-value="BEP20">💰 BEP20</div>
+          <div class="currency-option" data-value="TRC20">💰 TRC20</div>
+          <div class="currency-option" data-value="TON">💎 TON</div>
+          <div class="currency-option" data-value="KZ">🇰🇿 Карта (KZ)</div>
+          <div class="currency-option" data-value="RU">🇷🇺 Карта (RU)</div>
+          <div class="currency-option" data-value="UA">🇺🇦 Карта (UA)</div>
+          <div class="currency-option" data-value="UZ">🇺🇿 Карта (UZ)</div>
+          <div class="currency-option" data-value="BY">🇧🇾 Карта (BY)</div>
+          <div class="currency-option" data-value="EU">🇪🇺 Карта (EU)</div>
+          <div class="currency-option" data-value="CN">🇨🇳 Карта (CN)</div>
+          <div class="currency-option" data-value="AZ">🇦🇿 Карта (AZ)</div>
+        </div>
+        <div class="field-error" id="errCurrency">Выберите валюту</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Реквизиты получателя</label>
+        <input type="text" class="text-input" id="inputRequisites" placeholder="Номер карты / кошелька">
+        <div class="field-error" id="errRequisites">Укажите реквизиты</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Сумма сделки</label>
+        <div class="input-prefix-wrap">
+          <span class="input-prefix" id="amountPrefix">—</span>
+          <input type="number" inputmode="decimal" class="text-input" id="inputAmount" placeholder="0" min="0" step="0.01">
+        </div>
+        <div class="field-error" id="errAmount">Укажите сумму больше нуля</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Описание сделки</label>
+        <textarea class="textarea-input" id="inputDescription" placeholder="Например: продажа скина AWP | Redline, FT"></textarea>
+        <div class="field-error" id="errDescription">Добавьте описание сделки</div>
+      </div>
+
+      <button class="create-btn" id="generateBtn">Создать сделку и получить ссылку</button>
+    </div>
+
+    <div class="card result-card" id="resultCard">
+      <div class="result-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3>Сделка создана</h3>
+      <p>Отправьте эту ссылку второй стороне — она откроет сделку в боте с уже заполненными условиями</p>
+      <div class="link-box" id="dealLink"></div>
+      <button class="copy-btn" id="copyBtn">Скопировать ссылку</button>
+    </div>
+  </div>
+
+  <!-- СТАТИСТИКА -->
+  <div class="section" id="stats">
+    <div class="card live-panel">
+      <div class="live-status"><span class="live-dot"></span> Онлайн сейчас</div>
+      <div class="live-number" id="liveCount">46 000</div>
+      <div class="live-label">Активных сделок</div>
+      <div class="live-update">Обновление через: <span id="timer">4:52</span></div>
+    </div>
+    <div class="mini-stats">
+      <div class="card stat-box">
+        <div class="label">Сделок за сутки</div>
+        <div class="value">1 936</div>
+      </div>
+      <div class="card stat-box">
+        <div class="label">Оборот в ₽</div>
+        <div class="value">9.8M</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ФУНКЦИИ -->
+  <div class="section" id="features">
+    <div class="content-title">Функции</div>
+    <div class="card feature-row">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#04101f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-4z"/></svg></div>
+      <div>
+        <h3>Безопасная сделка</h3>
+        <p>Автоматическое удержание средств гарантом</p>
+      </div>
+    </div>
+    <div class="card feature-row">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#04101f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg></div>
+      <div>
+        <h3>Все способы оплаты</h3>
+        <p>BEP20, TRC20, TON, карты KZ/RU/UA/UZ/BY/EU/CN/AZ</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px;">Поддерживаемые валюты и способы оплаты</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <span class="currency-pill">💰 BEP20</span>
+        <span class="currency-pill">💰 TRC20</span>
+        <span class="currency-pill">💎 TON</span>
+        <span class="currency-pill">🇰🇿 Карта (KZ)</span>
+        <span class="currency-pill">🇷🇺 Карта (RU)</span>
+        <span class="currency-pill">🇺🇦 Карта (UA)</span>
+        <span class="currency-pill">🇺🇿 Карта (UZ)</span>
+        <span class="currency-pill">🇧🇾 Карта (BY)</span>
+        <span class="currency-pill">🇪🇺 Карта (EU)</span>
+        <span class="currency-pill">🇨🇳 Карта (CN)</span>
+        <span class="currency-pill">🇦🇿 Карта (AZ)</span>
+      </div>
+    </div>
+    <div class="card feature-row">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#04101f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div>
+        <h3>Поддержка 24/7</h3>
+        <p>Решаем споры в режиме реального времени</p>
+      </div>
+    </div>
+    <div class="card feature-row">
+      <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#04101f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+      <div>
+        <h3>Мгновенные выплаты</h3>
+        <p>Перевод после подтверждения сделки</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПАРТНЁРЫ -->
+  <div class="section" id="partners">
+    <div class="content-title">Партнёры</div>
+    <div class="card partner-row">
+      <div class="partner-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-4z"/></svg></div>
+      <div class="partner-info">
+        <h3>Quantum Official</h3>
+        <p>Официальный канал проекта</p>
+        <a href="#">t.me/QuantumGuard →</a>
+      </div>
+      <span class="badge top">TOP</span>
+    </div>
+    <div class="card partner-row">
+      <div class="partner-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="partner-info">
+        <h3>Quantum Deals</h3>
+        <p>Канал успешных сделок</p>
+        <a href="#">t.me/QuantumDeals →</a>
+      </div>
+      <span class="badge live">LIVE</span>
+    </div>
+    <div class="card partner-row">
+      <div class="partner-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div class="partner-info">
+        <h3>Поддержка</h3>
+        <p>Связаться с оператором</p>
+        <a href="#">@QuantumGuardHelp →</a>
+      </div>
+      <span class="badge support">24/7</span>
+    </div>
+  </div>
+
+  <!-- ПРОФИЛЬ -->
+  <div class="section" id="profile">
+    <div class="content-title">Профиль</div>
+    <div class="card profile-card">
+      <div class="profile-avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="profile-handle" id="profileHandle">@username</div>
+      <div class="profile-id" id="profileId">ID: 000000000</div>
+      <div class="profile-stats">
+        <div class="stat-box">
+          <div class="label">Сделок</div>
+          <div class="value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Баланс</div>
+          <div class="value">0 ₽</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПОМОЩЬ -->
+  <div class="section" id="help">
+    <div class="content-title">Помощь</div>
+    <div class="card faq-card" data-faq>
+      <div class="faq-row">Как создать сделку?
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Нажмите «Создать сделку», укажите предмет и сумму — бот сгенерирует гарантийный ордер и пригласит вторую сторону.</div>
+    </div>
+    <div class="card faq-card" data-faq>
+      <div class="faq-row">Какая комиссия?
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Комиссия рассчитывается от суммы сделки и показывается заранее — без скрытых платежей.</div>
+    </div>
+    <div class="card faq-card" data-faq>
+      <div class="faq-row">Что если возник спор?
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Откройте спор в чате сделки — подключится арбитр и разберёт ситуацию по истории переписки.</div>
+    </div>
+    <div class="card faq-card" data-faq>
+      <div class="faq-row">Какие валюты поддерживаются?
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="faq-answer">Криптовалюта (BEP20, TRC20, TON) и банковские карты восьми стран: Казахстан, Россия, Украина, Узбекистан, Беларусь, ЕС, Китай, Азербайджан.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-cta">
+  <button class="cta-btn" onclick="contactSupport()">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+    Связаться с поддержкой
+  </button>
+</div>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  // ===== CREATE DEAL FORM =====
+  // username бота подставляется самим ботом через query-параметр ?bot=...
+  // в WebAppInfo(url=f"https://.../index.html?bot={BOT_USERNAME}")
+  const urlParams = new URLSearchParams(window.location.search);
+  const BOT_USERNAME = urlParams.get('bot') || 'QuantumDealsBot'; // запасное значение, если параметр не передан
+  let selectedCurrency = null;
+
+  const CURRENCY_SYMBOLS = {
+    BEP20: 'USDT',
+    TRC20: 'USDT',
+    TON:   'TON',
+    KZ:    '₸',
+    RU:    '₽',
+    UA:    '₴',
+    UZ:    'сум',
+    BY:    'Br',
+    EU:    '€',
+    CN:    '¥',
+    AZ:    '₼'
+  };
+
+  document.querySelectorAll('.currency-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.currency-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedCurrency = opt.dataset.value;
+      document.getElementById('errCurrency').style.display = 'none';
+      document.getElementById('amountPrefix').textContent = CURRENCY_SYMBOLS[selectedCurrency] || '—';
+      if (tg?.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    });
+  });
+
+  function showError(id, show){
+    document.getElementById(id).style.display = show ? 'block' : 'none';
+  }
+
+  document.getElementById('generateBtn').addEventListener('click', () => {
+    const requisites = document.getElementById('inputRequisites').value.trim();
+    const amount = document.getElementById('inputAmount').value;
+    const description = document.getElementById('inputDescription').value.trim();
+
+    let valid = true;
+    if (!selectedCurrency) { showError('errCurrency', true); valid = false; } else { showError('errCurrency', false); }
+    if (!requisites) { showError('errRequisites', true); valid = false; } else { showError('errRequisites', false); }
+    if (!amount || parseFloat(amount) <= 0) { showError('errAmount', true); valid = false; } else { showError('errAmount', false); }
+    if (!description) { showError('errDescription', true); valid = false; } else { showError('errDescription', false); }
+
+    if (!valid) {
+      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+      return;
+    }
+
+    const payload = {
+      c: selectedCurrency,
+      r: requisites,
+      a: parseFloat(amount),
+      d: description,
+      uid: tg?.initDataUnsafe?.user?.id || null
+    };
+
+    // компактная кодировка payload в base64 для start_param
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+    const link = `https://t.me/${BOT_USERNAME}?start=deal_${encoded}`;
+    document.getElementById('dealLink').textContent = link;
+    document.getElementById('resultCard').classList.add('show');
+
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    document.getElementById('resultCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const link = document.getElementById('dealLink').textContent;
+    navigator.clipboard.writeText(link).then(() => {
+      const btn = document.getElementById('copyBtn');
+      const original = btn.textContent;
+      btn.textContent = 'Скопировано ✓';
+      setTimeout(() => btn.textContent = original, 1800);
+    });
+  });
+
+  // tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+      if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+    });
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('[data-faq]').forEach(item => {
+    item.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('[data-faq]').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  // fill profile from real Telegram user data
+  if (tg?.initDataUnsafe?.user) {
+    const u = tg.initDataUnsafe.user;
+    const handleEl = document.getElementById('profileHandle');
+    const idEl = document.getElementById('profileId');
+    handleEl.textContent = u.username ? '@' + u.username : [u.first_name, u.last_name].filter(Boolean).join(' ');
+    idEl.textContent = 'ID: ' + u.id;
+    if (u.photo_url) {
+      const avatarBox = document.querySelector('.profile-avatar');
+      avatarBox.innerHTML = `<img src="${u.photo_url}" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+    }
+  } else {
+    // not opened inside Telegram — no real user data available
+    document.getElementById('profileHandle').textContent = 'Откройте внутри Telegram';
+    document.getElementById('profileId').textContent = 'ID недоступен';
+  }
+
+  // support button -> opens support chat link (replace with real handle)
+  function contactSupport(){
+    const link = 'https://t.me/QuantumGuardHelp';
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(link);
+    } else {
+      window.open(link, '_blank');
+    }
+  }
+
+  // live counter ticking within fixed range, purely cosmetic
+  const MIN_USERS = 42728;
+  const MAX_USERS = 49272;
+  let count = Math.floor((MIN_USERS + MAX_USERS) / 2);
+  document.getElementById('liveCount').textContent = count.toLocaleString('ru-RU');
+  setInterval(() => {
+    const delta = Math.floor(Math.random()*121) - 60; // -60..+60
+    count = Math.min(MAX_USERS, Math.max(MIN_USERS, count + delta));
+    document.getElementById('liveCount').textContent = count.toLocaleString('ru-RU');
+  }, 4000);
+
+  // countdown timer cosmetic
+  let secs = 4*60+52;
+  setInterval(() => {
+    secs = secs > 0 ? secs - 1 : 5*60;
+    const m = Math.floor(secs/60), s = secs%60;
+    document.getElementById('timer').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  }, 1000);
+</script>
+
+</body>
+</html>
